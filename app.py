@@ -1,9 +1,13 @@
+
+import os
 import gradio as gr
 from groq import Groq
-import os
+
 
 # 1. Groq API
-client = Groq(api_key=os.environ("GROQ_API_KEY"))
+api_key = os.getenv("GROQ_API_KEY")
+
+client = Groq(api_key=api_key) if api_key else None
 
 
 # 2. Groq LLM
@@ -14,6 +18,9 @@ def ask_groq(question):
 
     if question.startswith("Error:"):
         return question
+
+    if client is None:
+        return "Error: GROQ_API_KEY is not configured."
 
     try:
         response = client.chat.completions.create(
@@ -33,7 +40,8 @@ def ask_groq(question):
         return response.choices[0].message.content
 
     except Exception as e:
-        return f"Error: {str(e)}"
+        print(f"Groq API error: {e}")
+        return "Error: Unable to get a response from Groq."
 
 
 # 3. Speech-to-text
@@ -100,11 +108,7 @@ speak_js = """
 """
 
 
-# 5. Close previous Gradio applications
-gr.close_all()
-
-
-# 6. Gradio Interface
+# 5. Gradio Interface
 with gr.Blocks() as demo:
 
     gr.Markdown("# AI Voice Assistant with Groq")
@@ -173,5 +177,10 @@ with gr.Blocks() as demo:
     )
 
 
-if __name__ == '__main__':
-  demo.launch(server_name='0.0.0.0', server_port=int(os.environ['PORT']) if 'PORT' in os.environ else None)
+# 6. Launch on Render
+if __name__ == "__main__":
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.getenv("PORT", "7860")),
+        share=False
+    )
