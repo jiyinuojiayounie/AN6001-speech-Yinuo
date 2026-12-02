@@ -1,6 +1,6 @@
 import gradio as gr
 from groq import Groq
-from google.colab import userdata
+import os
 
 # 1. Groq API
 client = Groq(api_key=os.environ("GROQ_API_KEY"))
